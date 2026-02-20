@@ -622,7 +622,11 @@ function buildReport(f,fl,cat){
   let impression='',recommendation='';
   if(cat==='early'){
     impression=`This may represent an early normal intrauterine pregnancy but viability cannot yet be confirmed.`;
-    recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days to confirm interval development. Presence of an embryo with cardiac activity at that time would confirm a viable intrauterine pregnancy.`;
+    if(f.ysPresent===true){
+      recommendation=`Recommend follow-up ultrasound in 11+ days. Absence of an embryo with cardiac activity at 11+ days after a scan that showed a gestational sac with a yolk sac would be diagnostic of early pregnancy failure.`;
+    }else{
+      recommendation=`Recommend follow-up ultrasound in 14+ days. Absence of an embryo with cardiac activity at ≥14 days after a scan showing a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.`;
+    }
   }else if(cat==='diagnostic'){
     if(f.embryoPresent&&f.cardiacActivity===false&&f.crl!==null&&f.crl>=7)
       impression=`Crown–rump length of ${f.crl.toFixed(1)} mm without cardiac activity is diagnostic of early pregnancy failure.`;
@@ -633,28 +637,25 @@ function buildReport(f,fl,cat){
     else impression='Findings are diagnostic of early pregnancy failure (nonviable intrauterine pregnancy).';
     recommendation='These findings are diagnostic of early pregnancy failure. No further follow-up ultrasonography is required to establish this diagnosis. Clinical management — expectant, medical, or surgical — should proceed per shared decision-making with the patient in consultation with her obstetric provider.';
   }else if(cat==='suspicious'){
-    if(f.embryoPresent===false&&f.msd!==null&&f.msd>=16&&f.msd<25){
-      impression=`A gestational sac with mean sac diameter of ${f.msd.toFixed(1)} mm and no visible embryo is suspicious for, but not diagnostic of, early pregnancy failure.`;
-      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of an embryo with heartbeat at that time — or a gestational sac reaching ≥25 mm MSD without embryo — would be diagnostic of early pregnancy failure.`;
+    if(f.embryoPresent===false&&f.msd!==null&&f.msd>=16&&f.msd<25&&f.ysPresent===true){
+      impression=`A gestational sac with mean sac diameter of ${f.msd.toFixed(1)} mm and yolk sac, but no visible embryo, is suspicious for, but not diagnostic of, early pregnancy failure.`;
+      recommendation=`Recommend follow-up ultrasound in 11+ days. Absence of an embryo with cardiac activity at ≥11 days after today's scan demonstrating a gestational sac with yolk sac would be diagnostic of early pregnancy failure.`;
+    }else if(f.embryoPresent===false&&f.msd!==null&&f.msd>=16&&f.msd<25&&f.ysPresent===false){
+      impression=`A gestational sac with mean sac diameter of ${f.msd.toFixed(1)} mm and no yolk sac or visible embryo is suspicious for, but not diagnostic of, early pregnancy failure.`;
+      recommendation=`Recommend follow-up ultrasound in 14+ days. Absence of an embryo with cardiac activity at ≥14 days after today's scan demonstrating a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.`;
     }else if(f.embryoPresent===false&&f.msd!==null&&f.msd<16&&f.ysPresent===false){
       impression=`This may represent an early normal intrauterine pregnancy but viability cannot yet be confirmed.`;
-      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–14 days. Absence of an embryo with cardiac activity ≥14 days after a scan demonstrating a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.`;
+      recommendation=`Recommend follow-up transvaginal ultrasonography. Per strict criteria (Doubilet et al.), absence of an embryo with cardiac activity at ≥14 days after this scan showing a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.`;
     }else if(f.embryoPresent===true&&f.cardiacActivity===false&&f.crl!==null&&f.crl<7){
       impression=`An embryo with crown–rump length of ${f.crl.toFixed(1)} mm and no cardiac activity is suspicious for, but not diagnostic of, early pregnancy failure.`;
-      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of cardiac activity in an embryo with CRL ≥7 mm at that time would be diagnostic of early pregnancy failure.`;
-    }else if(f.embryoPresent===false&&f.ysPresent===true){
-      impression=`A gestational sac with mean sac diameter of ${f.msd!==null?f.msd.toFixed(1)+' mm':''} with yolk sac and no visible embryo is suspicious for, but not diagnostic of, early pregnancy failure.`;
-      recommendation='Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of an embryo with cardiac activity ≥11 days after a scan demonstrating a gestational sac with yolk sac would be diagnostic of early pregnancy failure.';
+      recommendation=`Recommend follow-up ultrasound in 7 to 10 days. Lack of further development of embryo in 7+ days would likely indicate early pregnancy failure.`;
     }else if(f.embryoPresent===false&&f.ysPresent===false){
       impression='Gestational sac without yolk sac or embryo is suspicious for early pregnancy failure.';
-      recommendation='Recommend follow-up transvaginal ultrasonography in 7–14 days. Absence of an embryo with cardiac activity ≥14 days after a scan demonstrating a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.';
+      recommendation=`Recommend follow-up ultrasound in 14+ days. Absence of an embryo with cardiac activity at ≥14 days after today's scan demonstrating a gestational sac of ${f.msd!==null?f.msd.toFixed(1)+' mm':''} without a yolk sac would be diagnostic of early pregnancy failure.`;
     }else{
       impression='Sonographic findings are suspicious for, but not diagnostic of, early pregnancy failure.';
-      recommendation='Recommend follow-up transvaginal ultrasonography in 7–10 days to assess for interval development.';
+      recommendation='Recommend follow-up ultrasound in 7 to 10 days to assess for interval development.';
     }
-  }else if(cat==='caveats'){
-    impression=`Intrauterine pregnancy with cardiac activity${f.crl!==null?`, crown–rump length ${f.crl.toFixed(1)} mm`:''}. Additional features suspicious for early pregnancy failure are present.`;
-    recommendation='Cardiac activity is present; however, additional features suspicious for early pregnancy failure are noted. Follow-up transvaginal ultrasonography in 7–10 days is recommended to reassess.';
   }else if(cat==='viable'){
     impression=`Intrauterine pregnancy with cardiac activity${f.crl!==null?`, crown–rump length ${f.crl.toFixed(1)} mm`:''}. Sonographic appearance is consistent with a viable intrauterine pregnancy.`;
     recommendation='Routine obstetric follow-up as clinically indicated.';
