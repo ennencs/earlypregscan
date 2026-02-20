@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early Pregnancy US Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #dde2ec;
+    --border-focus: #4a7fd4;
+    --text: #1a2236;
+    --muted: #6b7a99;
+    --label: #2d3a55;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --red: #dc2626;
+    --red-bg: #fff5f5;
+    --red-border: #fca5a5;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --green: #047857;
+    --green-bg: #f0fdf8;
+    --green-border: #6ee7b7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 15px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-title { font-size: 17px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; }
+  .header-badge {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    padding: 4px 11px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* Two-column layout */
+  .main {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    min-height: calc(100vh - 63px);
+  }
+  @media (max-width: 860px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* Left pane */
+  .left-pane {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding-bottom: 40px;
+  }
+  .pane-label {
+    padding: 12px 22px 10px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 5;
+  }
+
+  /* Finding sections */
+  .fsec {
+    padding: 16px 22px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fsec-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  /* Toggle rows */
+  .trow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #eef0f5;
+    gap: 12px;
+  }
+  .trow:last-child { border-bottom: none; }
+  .trow-label { font-size: 15px; color: var(--label); flex: 1; line-height: 1.35; }
+  .trow-hint { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 1px; }
+
+  /* Pill toggle Yes/No */
+  .tog {
+    display: flex;
+    border-radius: 8px;
+    background: #eef0f6;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .tog button {
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.13s;
+    white-space: nowrap;
+  }
+  .tog button.yes.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(37,99,235,0.22); }
+  .tog button.no.active  { background: #64748b; color: #fff; }
+  .tog button:hover:not(.active) { background: rgba(0,0,0,0.06); color: var(--text); }
+
+  /* Number input */
+  .ninput {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+  .ninput input {
+    width: 74px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    padding: 6px 9px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .ninput input:focus { border-color: var(--border-focus); }
+  .ninput .u { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; width: 22px; }
+
+  /* Indent */
+  .indent {
+    padding-left: 14px;
+    border-left: 2px solid #e5e9f2;
+    margin-top: 2px;
+  }
+
+  .reset-wrap { padding: 18px 22px 0; }
+  .btn-ghost {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn-ghost:hover { color: var(--red); border-color: var(--red-border); }
+
+  /* Right pane */
+  .right-pane {
+    background: var(--bg);
+    padding: 24px 28px 60px;
+    overflow-y: auto;
+  }
+
+  /* Verdict */
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 18px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 22px;
+    transition: all 0.2s;
+  }
+  .verdict.diagnostic { background: var(--red-bg);   border-color: var(--red-border); }
+  .verdict.suspicious { background: var(--amber-bg); border-color: var(--amber-border); }
+  .verdict.viable, .verdict.caveats { background: var(--green-bg); border-color: var(--green-border); }
+  .vdot { width: 11px; height: 11px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; transition: background 0.2s; }
+  .diagnostic .vdot { background: var(--red); }
+  .suspicious .vdot { background: var(--amber); }
+  .viable .vdot, .caveats .vdot { background: var(--green); }
+  .vtxt { font-size: 15px; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+  .diagnostic .vtxt { color: var(--red); }
+  .suspicious .vtxt { color: var(--amber); }
+  .viable .vtxt, .caveats .vtxt { color: var(--green); }
+
+  /* Report cards */
+  .rcard {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .rcard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .rcard-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .btn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn-copy:hover { color: var(--accent); border-color: #93c5fd; background: var(--accent-light); }
+  .btn-copy.copied { color: var(--green); border-color: var(--green-border); background: var(--green-bg); }
+
+  .rcard-body { padding: 15px 17px; }
+  .rtext { font-size: 15px; line-height: 1.78; color: var(--text); }
+  .rtext.empty { color: var(--muted); font-style: italic; font-size: 14px; }
+
+  /* Criteria */
+  .criteria-wrap { margin-top: 18px; }
+  .criteria-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .citem {
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    border-left: 3px solid transparent;
+    line-height: 1.5;
+  }
+  .citem.red    { background: var(--red-bg);   border-left-color: var(--red);   color: #7f1d1d; }
+  .citem.amber  { background: var(--amber-bg); border-left-color: var(--amber); color: #78350f; }
+  .citem.blue  { background: #eff6ff; border-left-color: #3b82f6; color: #1e3a8a; }
+  .citem.green  { background: var(--green-bg); border-left-color: var(--green); color: #064e3b; }
+
+  .footnote {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.65;
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">Early Pregnancy Ultrasound Report</div>
+    <div class="header-sub">Transvaginal — First Trimester</div>
+  </div>
+  <div class="header-badge">SRU · Doubilet NEJM 2013</div>
+</header>
+
+<div class="main">
+
+  <!-- LEFT: Findings Input -->
+  <div class="left-pane">
+    <div class="pane-label">Findings</div>
+
+    <!-- Scan Type -->
+    <div class="fsec">
+      <div class="fsec-title">Scan Type</div>
+      <div class="trow" style="border-bottom:none">
+        <div class="trow-label">Approach</div>
+        <div class="tog">
+          <button class="yes" id="scan-abd" onclick="setScanType('abdominal')">Abdominal</button>
+          <button class="no"  id="scan-vag" onclick="setScanType('vaginal')">Vaginal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gestational Sac -->
+    <div class="fsec">
+      <div class="fsec-title">Gestational Sac</div>
+
+      <div class="trow">
+        <div class="trow-label">Gestational sac present?</div>
+        <div class="tog">
+          <button class="yes" id="gs-yes" onclick="setSeg('gsPresent',true)">Yes</button>
+          <button class="no"  id="gs-no"  onclick="setSeg('gsPresent',false)">No</button>
+        </div>
+      </div>
+
+      <div id="gs-sub" style="display:none">
+        <div class="indent">
+          <div class="trow">
+            <div class="trow-label">Mean sac diameter (MSD)</div>
+            <div class="ninput">
+              <input type="number" id="msd" min="0" step="0.1" placeholder="—" oninput="update()">
+              <span class="u">mm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yolk Sac -->
+    <div class="fsec" id="ys-section" style="display:none">
+      <div class="fsec-title">Yolk Sac</div>
+
+      <div class="trow">
+        <div class="trow-label">Yolk sac present?</div>
+        <div class="tog">
+          <button class="yes" id="ys-yes" onclick="setSeg('ysPresent',true)">Yes</button>
+          <button class="no"  id="ys-no"  onclick="setSeg('ysPresent',false)">No</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Embryo -->
+    <div class="fsec" id="emb-section" style="display:none">
+      <div class="fsec-title">Embryo</div>
+
+      <div class="trow">
+        <div class="trow-label">Embryo visualized?</div>
+        <div class="tog">
+          <button class="yes" id="emb-yes" onclick="setSeg('embryoPresent',true)">Yes</button>
+          <button class="no"  id="emb-no"  onclick="setSeg('embryoPresent',false)">No</button>
+        </div>
+      </div>
+
+      <div id="emb-sub" style="display:none">
+        <div class="indent">
+          <div class="trow">
+            <div class="trow-label">Crown–rump length (CRL)</div>
+            <div class="ninput">
+              <input type="number" id="crl" min="0" step="0.1" placeholder="—" oninput="update()">
+              <span class="u">mm</span>
+            </div>
+          </div>
+          <div class="trow">
+            <div class="trow-label">Cardiac activity?</div>
+            <div class="tog">
+              <button class="yes" id="ca-yes" onclick="setSeg('cardiacActivity',true)">Yes</button>
+              <button class="no"  id="ca-no"  onclick="setSeg('cardiacActivity',false)">No</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prior Scan -->
+    <div class="fsec" id="prior-section" style="display:none">
+      <div class="fsec-title">Prior Scan</div>
+
+      <div class="trow">
+        <div class="trow-label">Prior scan available?</div>
+        <div class="tog">
+          <button class="yes" id="prior-yes" onclick="setSeg('hasPriorScan',true)">Yes</button>
+          <button class="no"  id="prior-no"  onclick="setSeg('hasPriorScan',false)">No</button>
+        </div>
+      </div>
+
+      <div id="prior-sub" style="display:none">
+        <div class="indent">
+          <div class="trow">
+            <div class="trow-label">Days since prior scan</div>
+            <div class="ninput">
+              <input type="number" id="prior-days" min="1" step="1" placeholder="—" oninput="update()">
+              <span class="u">d</span>
+            </div>
+          </div>
+          <div class="trow">
+            <div class="trow-label">Yolk sac seen on prior scan?</div>
+            <div class="tog">
+              <button class="yes" id="priorks-yes" onclick="setSeg('priorYolkSac',true)">Yes</button>
+              <button class="no"  id="priorks-no"  onclick="setSeg('priorYolkSac',false)">No</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reset-wrap">
+      <button class="btn-ghost" onclick="resetAll()">↺ &nbsp;Reset</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Report -->
+  <div class="right-pane">
+
+    <div class="verdict" id="verdict-banner">
+      <div class="vdot"></div>
+      <div class="vtxt" id="verdict-label">Awaiting findings…</div>
+    </div>
+
+    <!-- Comments -->
+    <div class="rcard">
+      <div class="rcard-head">
+        <span class="rcard-title">Comments</span>
+        <button class="btn-copy" id="copy-comments" onclick="copySection('report-comments','copy-comments')">⎘ Copy</button>
+      </div>
+      <div class="rcard-body">
+        <div class="rtext empty" id="report-comments">—</div>
+      </div>
+    </div>
+
+    <!-- Impression -->
+    <div class="rcard">
+      <div class="rcard-head">
+        <span class="rcard-title">Impression</span>
+        <button class="btn-copy" id="copy-impression" onclick="copySection('report-impression','copy-impression')">⎘ Copy</button>
+      </div>
+      <div class="rcard-body">
+        <div class="rtext empty" id="report-impression">—</div>
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="rcard">
+      <div class="rcard-head">
+        <span class="rcard-title">Recommendation</span>
+        <button class="btn-copy" id="copy-recommendation" onclick="copySection('report-recommendation','copy-recommendation')">⎘ Copy</button>
+      </div>
+      <div class="rcard-body">
+        <div class="rtext empty" id="report-recommendation">—</div>
+      </div>
+    </div>
+
+    <!-- Criteria applied -->
+    <div id="criteria-wrap" style="display:none" class="criteria-wrap">
+      <div class="criteria-head">Criteria Applied</div>
+      <div id="criteria-list"></div>
+    </div>
+
+    <p class="footnote">
+      Doubilet PM et al. Diagnostic criteria for nonviable pregnancy early in the first trimester.
+      <span style="font-style:normal; color:#4b5563">N Engl J Med.</span> 2013;369:1443–51.
+      SRU Multispecialty Consensus Panel (Table 2). This tool assists documentation and does not replace physician judgment.
+    </p>
+  </div>
+</div>
+
+<script>
+const state = {
+  scanType: 'abdominal',
+  gsPresent:null, ysPresent:null,
+  embryoPresent:null, cardiacActivity:null,
+  hasPriorScan:null, priorYolkSac:null
+};
+const segMap = {
+  gsPresent:      ['gs-yes','gs-no'],
+  ysPresent:      ['ys-yes','ys-no'],
+  embryoPresent:  ['emb-yes','emb-no'],
+  cardiacActivity:['ca-yes','ca-no'],
+  hasPriorScan:   ['prior-yes','prior-no'],
+  priorYolkSac:   ['priorks-yes','priorks-no'],
+};
+function setScanType(type){
+  state.scanType=type;
+  document.getElementById('scan-abd').classList.toggle('active', type==='abdominal');
+  document.getElementById('scan-vag').classList.toggle('active', type==='vaginal');
+  update();
+}
+function setSeg(k,v){
+  state[k]=v;
+  const[y,n]=segMap[k];
+  document.getElementById(y).classList.toggle('active',v===true);
+  document.getElementById(n).classList.toggle('active',v===false);
+  if(k==='gsPresent'){
+    show('gs-sub',v===true);
+    ['ys-section','emb-section','prior-section'].forEach(id=>show(id,v===true));
+    if(!v){
+      Object.keys(state).forEach(k2=>{if(k2!=='gsPresent'){state[k2]=null;clearSeg(k2);}});
+      ['ys-sub','emb-sub','prior-sub'].forEach(id=>show(id,false));
+      ['msd','crl','prior-days'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+    }
+  }
+  if(k==='ysPresent')show('ys-sub',v===true);
+  if(k==='embryoPresent')show('emb-sub',v===true);
+  if(k==='hasPriorScan')show('prior-sub',v===true);
+  update();
+}
+function clearSeg(k){const ids=segMap[k];if(!ids)return;ids.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('active');});}
+function show(id,v){const e=document.getElementById(id);if(e)e.style.display=v?'':'none';}
+function num(id){const v=parseFloat(document.getElementById(id)?.value);return isNaN(v)?null:v;}
+
+function evaluate(){
+  const f={
+    gsPresent:state.gsPresent, msd:num('msd'),
+    ysPresent:state.ysPresent,
+    embryoPresent:state.embryoPresent, crl:num('crl'), cardiacActivity:state.cardiacActivity,
+    hasPriorScan:state.hasPriorScan, priorYolkSac:state.priorYolkSac, priorDays:num('prior-days'),
+  };
+  const fl={d:[],s:[],n:[],early:[]};
+  if(f.gsPresent===null)return{f,fl,cat:'pending'};
+  if(f.gsPresent===false)return{f,fl,cat:'no_gs'};
+
+  if(f.embryoPresent===true){
+    if(f.cardiacActivity===true){
+      fl.n.push("Embryo with cardiac activity identified.");
+      if(f.msd!==null&&f.crl!==null){const diff=f.msd-f.crl;if(diff<5)fl.s.push(`Small gestational sac relative to embryo (MSD − CRL = ${diff.toFixed(1)} mm; threshold <5 mm).`);}
+    }else if(f.cardiacActivity===false){
+      if(f.crl!==null){
+        if(f.crl>=7)fl.d.push(`Embryo CRL ${f.crl.toFixed(1)} mm with no cardiac activity (diagnostic threshold: CRL ≥7 mm).`);
+        else fl.s.push(`Embryo CRL ${f.crl.toFixed(1)} mm with no cardiac activity — suspicious but not diagnostic (threshold: ≥7 mm).`);
+      }else fl.s.push("Embryo without cardiac activity; CRL not provided.");
+    }
+  }else if(f.embryoPresent===false){
+    if(f.msd!==null){
+      if(f.msd>=25){
+        fl.d.push(`MSD ${f.msd.toFixed(1)} mm with no embryo (diagnostic threshold: MSD ≥25 mm).`);
+      }else if(f.msd>=16){
+        fl.s.push(`MSD ${f.msd.toFixed(1)} mm with no embryo — suspicious but not diagnostic (16–24 mm; threshold: ≥25 mm).`);
+      }else{
+        // MSD < 16 — differentiate by yolk sac presence
+        if(f.ysPresent===true){
+          fl.early.push(`MSD ${f.msd.toFixed(1)} mm with yolk sac and no embryo — consistent with a normal early intrauterine pregnancy; embryo not yet expected at this size.`);
+        }else{
+          fl.s.push(`MSD ${f.msd.toFixed(1)} mm with no yolk sac or embryo — may represent a very early IUP; pregnancy failure cannot be excluded.`);
+        }
+      }
+    }else if(f.ysPresent!==null)fl.s.push("Gestational sac without visible embryo; MSD not provided.");
+  }
+
+  if(f.hasPriorScan===true&&f.priorDays!==null&&f.priorDays>0){
+    const noHB=f.embryoPresent===false||(f.embryoPresent===true&&f.cardiacActivity===false);
+    if(noHB){
+      if(f.priorYolkSac===true){
+        if(f.priorDays>=11)fl.d.push(`No embryo with heartbeat ${f.priorDays}d after scan showing GS with yolk sac (threshold: ≥11 days).`);
+        else if(f.priorDays>=7)fl.s.push(`No embryo with heartbeat ${f.priorDays}d after scan with yolk sac — suspicious (threshold: ≥11 days).`);
+      }else if(f.priorYolkSac===false){
+        if(f.priorDays>=14)fl.d.push(`No embryo with heartbeat ${f.priorDays}d after scan without yolk sac (threshold: ≥14 days).`);
+        else if(f.priorDays>=7)fl.s.push(`No embryo with heartbeat ${f.priorDays}d after scan without yolk sac — suspicious (threshold: ≥14 days).`);
+      }
+    }
+  }
+
+  let cat;
+  if(fl.d.length>0)cat='diagnostic';
+  else if(fl.s.length>0&&fl.n.length===0)cat='suspicious';
+  else if(fl.s.length>0&&fl.n.length>0)cat='caveats';
+  else if(fl.n.length>0)cat='viable';
+  else if(fl.early.length>0)cat='early';
+  else cat='indeterminate';
+  return{f,fl,cat};
+}
+
+function buildReport(f,fl,cat){
+  const scanSentence = state.scanType==='vaginal'
+    ? 'A transvaginal ultrasound was performed to confirm gestational dating.'
+    : 'A transabdominal ultrasound was performed to confirm gestational dating.';
+
+  if(cat==='no_gs')return{
+    comments: scanSentence + '\n\nNo intrauterine gestational sac is identified on transvaginal ultrasonography.',
+    impression:"No intrauterine gestational sac is visualized. In the setting of a positive pregnancy test, this represents a pregnancy of unknown location.",
+    recommendation:"Serum hCG measurement is recommended. A single hCG value does not reliably distinguish between ectopic and intrauterine pregnancy (viable or nonviable). If hCG is below the discriminatory zone and the patient is hemodynamically stable, presumptive treatment for ectopic pregnancy should not be undertaken. Serial hCG measurements and follow-up transvaginal ultrasonography are recommended prior to any intervention."
+  };
+  if(cat==='pending')return{comments:'',impression:'',recommendation:''};
+
+  const parts=[];
+  let gs=`An intrauterine gestational sac is identified`;
+  if(f.msd!==null)gs+=` with a mean sac diameter of ${f.msd.toFixed(1)} mm`;
+  parts.push(gs+'.');
+  if(f.ysPresent===true)parts.push('A yolk sac is present.');
+  else if(f.ysPresent===false)parts.push('No yolk sac is identified.');
+  if(f.embryoPresent===true){
+    let e='An embryo is visualized';
+    if(f.crl!==null)e+=` with a crown–rump length of ${f.crl.toFixed(1)} mm`;
+    if(f.cardiacActivity===true)e+='. Cardiac activity is present.';
+    else if(f.cardiacActivity===false)e+='. No cardiac activity is identified.';
+    else e+='.';
+    parts.push(e);
+  }else if(f.embryoPresent===false)parts.push('No embryo is identified.');
+  const comments = scanSentence + '\n\n' + parts.join(' ');
+
+  let impression='',recommendation='';
+  if(cat==='early'){
+    impression=`This may represent an early normal intrauterine pregnancy but viability cannot yet be confirmed.`;
+    recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days to confirm interval development. Presence of an embryo with cardiac activity at that time would confirm a viable intrauterine pregnancy.`;
+  }else if(cat==='diagnostic'){
+    if(f.embryoPresent&&f.cardiacActivity===false&&f.crl!==null&&f.crl>=7)
+      impression=`Crown–rump length of ${f.crl.toFixed(1)} mm without cardiac activity is diagnostic of early pregnancy failure.`;
+    else if(f.embryoPresent===false&&f.msd!==null&&f.msd>=25)
+      impression=`Mean sac diameter of ${f.msd.toFixed(1)} mm without a visible embryo is diagnostic of early pregnancy failure (anembryonic pregnancy).`;
+    else if(fl.d.some(d=>d.includes('after scan')))
+      impression=`Absence of embryo with cardiac activity on interval scan meets time-based criteria diagnostic of early pregnancy failure.`;
+    else impression='Findings are diagnostic of early pregnancy failure (nonviable intrauterine pregnancy).';
+    recommendation='These findings are diagnostic of early pregnancy failure. No further follow-up ultrasonography is required to establish this diagnosis. Clinical management — expectant, medical, or surgical — should proceed per shared decision-making with the patient in consultation with her obstetric provider.';
+  }else if(cat==='suspicious'){
+    if(f.embryoPresent===false&&f.msd!==null&&f.msd>=16&&f.msd<25){
+      impression=`A gestational sac with mean sac diameter of ${f.msd.toFixed(1)} mm and no visible embryo is suspicious for, but not diagnostic of, early pregnancy failure.`;
+      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of an embryo with heartbeat at that time — or a gestational sac reaching ≥25 mm MSD without embryo — would be diagnostic of early pregnancy failure.`;
+    }else if(f.embryoPresent===false&&f.msd!==null&&f.msd<16&&f.ysPresent===false){
+      impression=`This may represent an early normal intrauterine pregnancy but viability cannot yet be confirmed.`;
+      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–14 days. Absence of an embryo with cardiac activity ≥14 days after a scan demonstrating a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.`;
+    }else if(f.embryoPresent===true&&f.cardiacActivity===false&&f.crl!==null&&f.crl<7){
+      impression=`An embryo with crown–rump length of ${f.crl.toFixed(1)} mm and no cardiac activity is suspicious for, but not diagnostic of, early pregnancy failure.`;
+      recommendation=`Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of cardiac activity in an embryo with CRL ≥7 mm at that time would be diagnostic of early pregnancy failure.`;
+    }else if(f.embryoPresent===false&&f.ysPresent===true){
+      impression=`A gestational sac with mean sac diameter of ${f.msd!==null?f.msd.toFixed(1)+' mm':''} with yolk sac and no visible embryo is suspicious for, but not diagnostic of, early pregnancy failure.`;
+      recommendation='Recommend follow-up transvaginal ultrasonography in 7–10 days. Absence of an embryo with cardiac activity ≥11 days after a scan demonstrating a gestational sac with yolk sac would be diagnostic of early pregnancy failure.';
+    }else if(f.embryoPresent===false&&f.ysPresent===false){
+      impression='Gestational sac without yolk sac or embryo is suspicious for early pregnancy failure.';
+      recommendation='Recommend follow-up transvaginal ultrasonography in 7–14 days. Absence of an embryo with cardiac activity ≥14 days after a scan demonstrating a gestational sac without a yolk sac would be diagnostic of early pregnancy failure.';
+    }else{
+      impression='Sonographic findings are suspicious for, but not diagnostic of, early pregnancy failure.';
+      recommendation='Recommend follow-up transvaginal ultrasonography in 7–10 days to assess for interval development.';
+    }
+  }else if(cat==='caveats'){
+    impression=`Intrauterine pregnancy with cardiac activity${f.crl!==null?`, crown–rump length ${f.crl.toFixed(1)} mm`:''}. Additional features suspicious for early pregnancy failure are present.`;
+    recommendation='Cardiac activity is present; however, additional features suspicious for early pregnancy failure are noted. Follow-up transvaginal ultrasonography in 7–10 days is recommended to reassess.';
+  }else if(cat==='viable'){
+    impression=`Intrauterine pregnancy with cardiac activity${f.crl!==null?`, crown–rump length ${f.crl.toFixed(1)} mm`:''}. Sonographic appearance is consistent with a viable intrauterine pregnancy.`;
+    recommendation='Routine obstetric follow-up as clinically indicated.';
+  }else{
+    impression='Findings are indeterminate. Clinical correlation and follow-up imaging are recommended.';
+    recommendation='Follow-up transvaginal ultrasonography in 7–10 days to assess for interval development.';
+  }
+  return{comments,impression,recommendation};
+}
+
+const vcfg={
+  pending:       {label:'Awaiting findings…',                         cls:''},
+  no_gs:         {label:'No gestational sac — unknown location',      cls:''},
+  diagnostic:    {label:'Diagnostic of Pregnancy Failure',            cls:'diagnostic'},
+  suspicious:    {label:'Suspicious for Pregnancy Failure',           cls:'suspicious'},
+  caveats:       {label:'Viable — Suspicious Features Present',       cls:'caveats'},
+  viable:        {label:'Viable Intrauterine Pregnancy',              cls:'viable'},
+  early:         {label:'Early IUP — Too Early to Assess',            cls:''},
+  indeterminate: {label:'Indeterminate — follow-up recommended',      cls:''},
+};
+
+function update(){
+  const{f,fl,cat}=evaluate();
+  const rpt=buildReport(f,fl,cat);
+  const vc=vcfg[cat]||vcfg.pending;
+  document.getElementById('verdict-banner').className=`verdict ${vc.cls}`;
+  document.getElementById('verdict-label').textContent=vc.label;
+  setBlock('report-comments',rpt.comments);
+  setBlock('report-impression',rpt.impression);
+  setBlock('report-recommendation',rpt.recommendation);
+  const all=[
+    ...fl.d.map(t=>({t,c:'red'})),
+    ...fl.s.map(t=>({t,c:'amber'})),
+    ...(fl.early||[]).map(t=>({t,c:'blue'})),
+    ...fl.n.map(t=>({t,c:'green'})),
+  ];
+  const cw=document.getElementById('criteria-wrap');
+  document.getElementById('criteria-list').innerHTML=all.map(x=>`<div class="citem ${x.c}">${x.t}</div>`).join('');
+  cw.style.display=all.length?'':'none';
+}
+
+function setBlock(id,text){
+  const el=document.getElementById(id);
+  if(!text){
+    el.innerHTML='—';
+    el.className='rtext empty';
+  }else{
+    el.innerHTML=text.split('\n\n').map(p=>`<p style="margin-bottom:0.6em">${p}</p>`).join('');
+    el.querySelector('p:last-child').style.marginBottom='0';
+    el.className='rtext';
+  }
+}
+
+function copySection(textId,btnId){
+  const el=document.getElementById(textId);
+  if(el.classList.contains('empty'))return;
+  const text=[...el.querySelectorAll('p')].map(p=>p.textContent).join('\n\n') || el.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const b=document.getElementById(btnId);
+    b.classList.add('copied');b.textContent='✓ Copied';
+    setTimeout(()=>{b.classList.remove('copied');b.textContent='⎘ Copy';},1800);
+  });
+}
+
+function resetAll(){
+  Object.keys(state).forEach(k=>{state[k]=null;clearSeg(k);});
+  ['msd','crl','prior-days'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['gs-sub','ys-section','emb-section','prior-section','ys-sub','emb-sub','prior-sub']
+    .forEach(id=>show(id,false));
+  update();
+}
+
+setScanType('abdominal');
+update();
+</script>
+</body>
+</html>
